@@ -1,0 +1,19 @@
+# ── 화이트리스트 방식 ──────────────────────────────────────────
+# 기본적으로 이 폴더의 모든 것을 무시한다.
+# 아래 "!" 로 명시한 것만 깃허브(공개 웹사이트)에 올라간다.
+# → docx, 백업본, .tmp, new_entries/, COWORK_INSTRUCTIONS.md, WORKLOG.md 등
+#   작업용 파일은 실수로도 공개되지 않는다.
+
+/*
+
+# 게시 대상 (공개 웹사이트에 실제로 올라가는 것)
+!/.gitignore
+!/README.md
+!/index.html
+!/style.css
+!/CV.pdf
+!/img/
+!/projects/
+
+# 하위 폴더 안의 잡파일은 제외
+.DS_Store
