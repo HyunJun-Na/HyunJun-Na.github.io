@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autonomous Contact-Based Surface Scanning | Hyun June Na</title>
+<meta name="description" content="A three-finger compliant end-effector that estimates the surface normal at the instant of contact, used to scan unknown surfaces without vision.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="backlink"><a href="../index.html">← Hyun June Na</a></div>
+
+  <h1 class="detail-title">Autonomous Contact-Based Surface Scanning with a Three-Finger End-Effector</h1>
+  <div class="detail-meta">UROP · IDIM Lab, SNU (Prof. Sung-Hoon Ahn) · individual research · 2026.07 – 2026.08</div>
+
+  <div class="detail-body">
+
+    <figure>
+      <img src="../img/urop_3d_result.png" alt="Ground-truth object with the scan path, next to the reconstructed shape">
+    </figure>
+    <figcaption>Full 3D run — scan path on the true surface (left) and the reconstructed shape (right).</figcaption>
+
+    <p>
+      Optical 3D scanning fails exactly where surfaces are hardest to measure: transparent
+      canopies, mirrors and lenses return no usable signal, and deep-sea or planetary work
+      offers no reliable vision at all. In those settings physical contact is effectively the
+      only measurement channel. This summer UROP asked how far a robot can reconstruct an
+      unknown surface from contact alone — no shape prior, no vision — while holding a
+      steady contact force throughout.
+    </p>
+
+    <h2>The problem with one contact point</h2>
+    <p>
+      Holding contact force on an unknown surface requires the surface normal: force has to be
+      regulated along it, and the end-effector has to stay aligned with it. But a single contact
+      point does not reveal the normal. The measured force can lie anywhere inside the friction
+      cone, so existing single-contact methods recover the normal from the contact point's motion
+      history plus a local-flatness assumption — which means no normal at the moment of first touch,
+      and no normal at all if the robot has not yet moved along the surface.
+    </p>
+
+    <h2>Why three fingers</h2>
+    <p>
+      I approached this with three spring-loaded fingers instead of one rigid tip. The three
+      compressions carry two separable pieces of information: their <b>mean</b> sets the contact
+      force, and their <b>differences</b> set the surface tilt. The plane through the three tip-sphere
+      centres gives the tangent plane, and its normal is available the instant all three fingers
+      touch — without any motion history. The price is a curvature-dependent error, since a local
+      patch is being approximated by a plane; I checked that error against ground truth in the
+      fixed-end-effector tilt test.
+    </p>
+
+    <figure style="padding:18px 14px">
+      <img src="../img/urop_normal_estimation.svg" alt="Diagram comparing single-contact normal estimation with three-finger compression sensing">
+    </figure>
+    <figcaption>Single contact vs. three compliant fingers — why compressions alone give the normal.</figcaption>
+
+    <p>
+      With the normal in hand, I split the problem into three tracks: maintaining contact force,
+      estimating the shape, and deciding where to touch next. Track 1 is end-effector kinematics,
+      so I designed it directly. Tracks 2 and 3 looked like problems with established mathematical
+      solutions, so I surveyed prior work first and adapted spherical-harmonic shape estimation and
+      ergodic coverage rather than inventing my own.
+    </p>
+
+    <figure>
+      <img src="../img/urop_ee_kinematics.png" alt="Simulated three-finger end-effector resting on a curved surface">
+    </figure>
+    <figcaption>End-effector model — normal and tangent plane estimated from the triangle of tip-sphere centres.</figcaption>
+
+    <h2>Track 1 — holding contact force</h2>
+    <p>
+      Force is regulated by admittance control: a velocity command along the estimated normal,
+      proportional to the force error. Keeping the mean compression on target is not enough by
+      itself — if the end-effector is tilted relative to the surface, the normal-direction
+      component of the finger forces drifts away from the target even while the mean holds. So
+      alignment runs alongside force control, rotating the end-effector about the centroid of the
+      tip triangle until its axis lines up with the estimated normal.
+    </p>
+
+    <figure style="max-width:420px;margin-left:auto;margin-right:auto">
+      <img src="../img/urop_ee_align.gif" alt="Animation of the end-effector aligning itself to a tilting plane">
+    </figure>
+    <figcaption>Fixed end-effector, tilting plane — alignment and force regulation from the estimated normal.</figcaption>
+
+    <figure style="max-width:480px;margin-left:auto;margin-right:auto">
+      <img src="../img/urop_track1_2d.gif" alt="Animation of the end-effector traversing a curved 2D surface while holding contact force">
+    </figure>
+    <figcaption>Traversing a curved surface — contact force held while the end-effector moves.</figcaption>
+
+    <h2>Track 2 — estimating the shape</h2>
+    <p>
+      Assuming a star-shaped object lets the surface be written as a radius function over
+      direction, and expanding that function in spherical harmonics compresses the whole object
+      into a finite set of coefficients. Each contact supplies not just a point on the surface but
+      the normal there — and the normal is the gradient of the radius function, so both the value
+      and its gradient feed the coefficient update. Estimating the coefficients probabilistically
+      also yields a confidence for each one, which becomes the input to exploration.
+    </p>
+
+    <figure>
+      <img src="../img/urop_shape_estimation.png" alt="Sequence showing the estimated shape converging from a sphere to the true shape">
+    </figure>
+    <figcaption>Shape estimate converging from an initial sphere as contacts accumulate.</figcaption>
+
+    <h2>Track 3 — deciding where to touch next</h2>
+    <p>
+      Contacts are recorded narrowly — one patch at a time — while confidence spreads broadly
+      through the shape model, so the two together define the target: touch every region at least
+      once, and dwell longer where the shape is still uncertain. Ergodic coverage turns that target
+      into motion. Under-explored regions act as heat sources, the heat is diffused across the
+      sphere, and following the temperature gradient carries information about distant unexplored
+      regions to the current position — so exploration stays global instead of getting stuck in a
+      local patch.
+    </p>
+
+    <figure style="max-width:420px;margin-left:auto;margin-right:auto">
+      <img src="../img/urop_ergodic_map.png" alt="Diffused uncertainty field over the object with the traversed path overlaid">
+    </figure>
+    <figcaption>Diffused uncertainty field with the path so far — red marks regions still unexplored.</figcaption>
+
+    <h2>Validation &amp; results</h2>
+    <p>
+      Validation was staged so each mechanism was tested before the next was added: a fixed
+      end-effector with only the plane tilting (normal accuracy), then the end-effector traversing
+      a 2D curved surface (force held while moving), then a full 3D irregular object with all three
+      tracks running together.
+    </p>
+    <ul>
+      <li><b>~95% surface coverage</b> on an irregular star-shaped object.</li>
+      <li><b>Shape RMSE 5.93 mm</b>, about <b>4% of the object size</b>.</li>
+      <li>Contact force held through the entire traverse, with the normal re-estimated at every
+        contact and no reliance on motion history.</li>
+    </ul>
+
+    <figure style="max-width:480px;margin-left:auto;margin-right:auto">
+      <img src="../img/urop_3d_scan.gif" alt="Animation of the full 3D scan with the shape estimate converging">
+    </figure>
+    <figcaption>Integrated 3D run — scan path (left) and the shape estimate filling in (right).</figcaption>
+
+    <h2>Limitations &amp; next steps</h2>
+    <ul>
+      <li>The end-effector is treated as free-flying; robot-arm kinematics are not modelled, so
+        singularity avoidance and joint limits still have to be handled for hardware.</li>
+      <li>Contact is assumed frictionless and the three fingers identical.</li>
+      <li>The star-shape assumption excludes concavities and through-holes, and the harmonic order
+        cap limits fine detail — the main source of residual shape error.</li>
+      <li>Next: implementation and validation on a Franka arm, and a comparison of the rule-based
+        exploration against a learning-based policy.</li>
+    </ul>
+
+    <h2>Role</h2>
+    <p>
+      Individual UROP project in the Innovative Design and Integrated Manufacturing (IDIM) Lab at
+      SNU, with weekly discussions and feedback from the lab. I formulated the problem, derived the
+      end-effector kinematics and the normal-estimation relation, implemented the full MATLAB
+      pipeline — end-effector model, unknown-surface model, simulator, controller, shape estimator,
+      scanners and visualiser — and ran the staged validation.
+    </p>
+
+    <div class="detail-actions">
+      <a class="btn btn-ghost" href="../index.html">← Back to profile</a>
+    </div>
+
+  </div>
+
+  <footer>
+    <span>© 2026 Hyun June Na</span>
+    <span>Last updated 2026-09-12</span>
+  </footer>
+
+</div>
+</body>
+</html>
