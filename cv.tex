@@ -1,0 +1,99 @@
+% 나현준 CV — LaTeX 원본. 빌드: xelatex cv.tex  (결과물: cv.pdf → CV.pdf로 저장)
+% 글꼴: Arial / Apple SD Gothic Neo가 있으면 사용(맥), 없으면 Liberation Sans / Noto Sans CJK KR.
+\documentclass[10pt]{article}
+\usepackage[a4paper,top=16mm,bottom=16mm,left=16mm,right=16mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{Liberation Sans}}
+% 한글은 \kr{...}로 감싼다
+\IfFontExistsTF{Apple SD Gothic Neo}
+  {\newfontfamily\krfont{Apple SD Gothic Neo}}
+  {\newfontfamily\krfont{Noto Sans CJK KR}}
+\newcommand{\kr}[1]{{\krfont #1}}
+
+\hypersetup{pdftitle={Hyun June Na — CV},pdfauthor={Hyun June Na}}
+
+\definecolor{navy}{HTML}{1F3A68}
+\definecolor{muted}{HTML}{555555}
+\definecolor{rule}{HTML}{AAB4C3}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\linespread{1.15}
+\raggedright
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+% 섹션 제목: 남색 대문자 + 회색 선
+\titleformat{\section}{\color{navy}\bfseries\large}{}{0pt}{\MakeUppercase}[\vspace{-9pt}{\color{rule}\rule{\linewidth}{0.6pt}}]
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+
+\setlist[itemize]{leftmargin=14pt,itemsep=0.5pt,topsep=3pt,label=\textbullet}
+
+% \entry{제목}{기간}{부제(소속·역할)}
+\newcommand{\entry}[3]{%
+  \needspace{6\baselineskip}%
+  \par\noindent\begin{minipage}[t]{0.80\linewidth}\textbf{#1}\end{minipage}%
+  \hfill{\color{muted}\small #2}\par
+  \if\relax\detokenize{#3}\relax\else{\color{muted}\itshape\small #3\par}\fi
+  \vspace{1pt}}
+
+\begin{document}
+\fontsize{10.3}{13.5}\selectfont
+
+\begin{center}
+  {\color{navy}\bfseries\fontsize{20}{24}\selectfont \kr{나현준} (Hyun June Na)}\\[6pt]
+  {\color{muted}Department of Mechanical Engineering \textperiodcentered{} Seoul National University}\\[2pt]
+  {\color{muted}\small \href{mailto:oasis20030324@snu.ac.kr}{oasis20030324@snu.ac.kr} \textperiodcentered{} \href{https://github.com/HyunJun-Na}{github.com/HyunJun-Na}}
+\end{center}
+
+\section{Education}
+\entry{Seoul National University, B.S. in Mechanical Engineering}{2022.03 -- Present}{}
+
+\section{Research Experience}
+\entry{Autonomous Contact-Based Surface Scanning with a Three-Finger End-Effector}{2026.07 -- 2026.08}
+{Undergraduate Research Program (UROP), Innovative Design and Integrated Manufacturing (IDIM) Lab, SNU (Advisor: Prof. Sung-Hoon Ahn) --- Undergraduate Researcher}
+\begin{itemize}
+  \item Proposed a three-finger compliant end-effector that estimates the surface normal at the instant of contact from finger compressions alone (mean $\rightarrow$ contact force, differences $\rightarrow$ surface tilt), removing the motion history required by single-contact normal estimation
+  \item Decomposed vision-free, prior-free surface scanning into force maintenance, shape estimation and path planning; implemented admittance control with normal-based orientation alignment, spherical-harmonic shape estimation and ergodic-coverage exploration as a single MATLAB pipeline
+  \item Fed the estimated normal into the shape model as a gradient observation and routed coefficient uncertainty back into exploration, so each contact both constrained the shape and steered the next touch
+  \item Validated in staged simulation (tilting plane $\rightarrow$ 2D surface traversal $\rightarrow$ 3D object), reaching \textasciitilde95\% surface coverage and 5.93\,mm shape RMSE (\textasciitilde4\% of object size) on an irregular star-shaped object
+\end{itemize}
+
+\section{Projects}
+\entry{CNSL Screw Press --- Waste-to-Value Oil Extraction Machine (Team COMET)}{2026.03 -- 2026.06}
+{Interdisciplinary Capstone Design, Dept.\ of Mechanical Engineering, SNU (Advisor: Prof. Sung-Hoon Ahn) --- Team Lead (4-member team)}
+\begin{itemize}
+  \item Led a 4-member capstone team to design and build a screw-type press extracting CNSL (cashew nut shell liquid), a phenolic industrial oil, from waste cashew shells for low-infrastructure use in Tanzania
+  \item Designed the full machine in 3D CAD (Fusion 360, SolidWorks) with shell-specific features --- variable-pitch screw, tapered discharge slits, barrel protrusions, and poppet-valve pressure regulation --- optimized via an oil-flow model built on cashew-shell material properties
+  \item Selected the geared motor based on calculated extraction pressure and target oil-flow requirements
+  \item Drafted \textasciitilde10 2D fabrication drawings (AutoCAD) and managed the full vendor cycle --- quoting, drawing revisions with fabricators, and part delivery --- while sourcing standard components (geared motor, couplings, bearings) to spec, within a \textasciitilde KRW 5M budget
+  \item Led full mechanical assembly in a single overnight session, resolving dimensional mismatches and on-site part rework with hand and machine tools; verified oil extraction using substitute feedstocks (peanut, sesame) matched to cashew-shell oil content, viscosity, and hardness
+  \item Selected for the 2026 Appropriate Technology-based Youth Startup Global PoC Program (Tanzania field pilot) and advanced to the finals of the S.M.A.R.T International Sustainable Technology Competition
+\end{itemize}
+
+\vspace{6pt}
+\entry{WAM (Weightlifting Assistant Machine) --- Clamp-on Strength Training Assist Device}{2026.03 -- 2026.06}
+{Mechatronics Course Team Project (Team 10, 5 members) --- Hardware Lead}
+\begin{itemize}
+  \item Led mechanical design and fabrication of a clamp-on gym-machine assist device, owning the full hardware path from concept to working prototype
+  \item Redesigned the drive mechanism from a rack-and-pinion actuator to a drum-and-strap cable-winding system to cut weight and enable attach/detach on existing machines
+  \item Modeled the motor--drum--strap power transmission in CAD and fabricated the full enclosure and mechanical assembly
+  \item Devised an adjustable clamp mount compatible with nearly all standard ``plate \& pin'' gym machines, the key differentiator from single-machine built-in competitors
+  \item Sized the system to a low-cost motor under budget, achieving stable 6\,kg assistance on a self-built test rig with headroom to scale via a stronger motor
+  \item Placed 4th of 16 teams in the course's final project competition
+\end{itemize}
+
+\section{Awards \& Scholarships}
+\begin{itemize}
+  \item Advanced to the finals of the S.M.A.R.T International Sustainable Technology Competition (Academic Society for Appropriate Technology) with the CNSL screw press project
+  \item Awarded \kr{특상} for placing 4th of 16 teams in the Mechatronics course final project competition (WAM project)
+  \item Selected for the 2026 Appropriate Technology-based Youth Startup Global PoC Support Program (Sanhak Foundation \textperiodcentered{} UNITEF \textperiodcentered{} Academic Society for Appropriate Technology) --- one of 4 Tanzania-track teams (8 nationwide) for funded on-site validation of the CNSL screw press in Tanzania
+\end{itemize}
+
+\end{document}
